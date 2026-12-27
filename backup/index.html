@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TrackRunner</title>
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: black;
+        }
+
+        #score {
+        
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            font-size: 30px;
+            font-family: Arial;
+            z-index: 100;
+        }
+        #menu{
+
+position:absolute;
+
+top:50%;
+
+left:50%;
+
+transform:translate(-50%,-50%);
+
+color:white;
+
+text-align:center;
+
+font-family:Arial;
+
+z-index:100;
+
+}
+
+#menu h1{
+
+font-size:70px;
+
+margin:0;
+
+}
+
+#menu p{
+
+font-size:30px;
+
+}
+    </style>
+</head>
+
+<body>
+
+<div id="score">Score: 0</div>
+<div id="menu">
+
+<h1>TRACKRUNNER</h1>
+
+<p>Press SPACE To Start</p>
+
+</div>
+
+<script type="module">
+
+import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87CEEB);
+
+const camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+1000
+);
+
+const renderer = new THREE.WebGLRenderer({
+antialias:true
+});
+
+renderer.setSize(
+window.innerWidth,
+window.innerHeight
+);
+
+document.body.appendChild(renderer.domElement);
+
+const light = new THREE.DirectionalLight(
+0xffffff,
+2
+);
+
+light.position.set(5,10,5);
+
+scene.add(light);
+
+scene.add(new THREE.AmbientLight(
+0xffffff,
+1
+));
+
+const roadGeometry =
+new THREE.BoxGeometry(
+10,
+1,
+200
+);
+
+const roadMaterial =
+new THREE.MeshStandardMaterial({
+color:0x333333
+});
+
+const road =
+new THREE.Mesh(
+roadGeometry,
+roadMaterial
+);
+
+road.position.z = 50;
+
+scene.add(road);
+let laneLines = [];
+const laneMaterial =
+new THREE.MeshStandardMaterial({
+color:0xffffff
+});
+
+for(let i=-1;i<=1;i+=2){
+
+const laneLine =
+new THREE.Mesh(
+new THREE.BoxGeometry(
+0.2,
+0.1,
+200
+),
+laneMaterial
+);
+
+laneLine.position.x =
+i * 1.5;
+
+laneLine.position.y =
+0.6;
+
+laneLine.position.z =
+50;
+
+scene.add(laneLine);
+laneLines.push(laneLine);
+
+}
+
+const playerGeometry =
+new THREE.BoxGeometry(
+1,
+2,
+1
+);
+
+const playerMaterial =
+new THREE.MeshStandardMaterial({
+color:0x00ffff
+});
+
+const player =
+new THREE.Mesh(
+playerGeometry,
+playerMaterial
+);
+
+player.position.y = 1.5;
+
+scene.add(player);
+
+camera.position.set(
+0,
+6,
+-8
+);
+
+let score = 0;
+let lane = 0;
+let speed = 0.5;
+let obstacles = [];
+let gameOver = false;
+let gameStarted = false;
+function createObstacle(){
+    setInterval(()=>{
+
+if(!gameOver){
+
+createObstacle();
+
+}
+
+},1500);
+
+const geometry =
+new THREE.BoxGeometry(2,2,2);
+
+const material =
+new THREE.MeshStandardMaterial({
+color:0xff0000
+});
+
+const obstacle =
+new THREE.Mesh(
+geometry,
+material
+);
+
+const lanes = [-3,0,3];
+
+obstacle.position.x =
+lanes[Math.floor(
+Math.random()*3
+)];
+
+obstacle.position.y = 1;
+
+obstacle.position.z =
+player.position.z + 100;
+
+scene.add(obstacle);
+
+obstacles.push(obstacle);
+
+}
+function animate() {
+
+requestAnimationFrame(animate);
+
+score += 0.1;
+if(gameOver) return;
+
+for(let i=0;i<obstacles.length;i++){
+
+obstacles[i].position.z -= speed;
+
+const dx =
+player.position.x -
+obstacles[i].position.x;
+
+const dz =
+player.position.z -
+obstacles[i].position.z;
+
+if(
+Math.abs(dx)<1.5 &&
+Math.abs(dz)<1.5
+){
+
+gameOver = true;
+
+alert(
+"GAME OVER\n\nDistance: "
++ Math.floor(score) + "m"
+);
+
+location.reload();
+
+}
+
+}
+player.position.z += speed;
+speed += 0.00002;
+road.position.z =
+player.position.z + 50;
+for(let line of laneLines){
+
+line.position.z =
+player.position.z + 50;
+
+}
+
+player.position.x +=
+(lane * 3 - player.position.x)
+* 0.15;
+
+document.getElementById(
+"score"
+).innerText =
+"Distance: " + Math.floor(score) + "m"
+
+camera.position.x =
+player.position.x;
+camera.position.z =
+player.position.z - 8;
+
+camera.lookAt(
+player.position
+);
+
+renderer.render(
+scene,
+camera
+);
+
+}
+
+animate();
+
+window.addEventListener(
+"keydown",
+(e)=>{
+
+if(e.key==="ArrowLeft")
+lane--;
+
+if(e.key==="ArrowRight")
+lane++;
+
+lane = Math.max(
+-1,
+Math.min(1,lane)
+);
+
+}
+);
+
+</script>
+
+</body>
+</html>

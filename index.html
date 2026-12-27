@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="description" content="TRACKRUNNER — 3D Cyberpunk Endless Runner in Three.js. Welcome to the Cyberfunk World." />
+    <meta name="theme-color" content="#04040c" />
+    <title>TRACKRUNNER — Welcome to the Cyberfunk World.</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304040c' stroke='%2300f5ff' stroke-width='4'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='26' fill='%2300f5ff'%3ETR%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "./js/vendor/three.module.js",
+                "three/addons/": "./js/vendor/addons/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <!-- Fullscreen 3D Viewport -->
+    <div id="game-container" aria-label="TRACKRUNNER 3D Viewport"></div>
+
+    <!-- Subtle Atmosphere Overlays -->
+    <div class="viewport-vignette" aria-hidden="true"></div>
+    <div class="scanlines" aria-hidden="true"></div>
+
+    <!-- ==================== GAME LOBBY DASHBOARD ==================== -->
+    <div id="screen-dashboard" class="dashboard-root">
+        <!-- Top Navigation Bar -->
+        <header class="lobby-header">
+            <div class="lobby-brand">
+                <span class="brand-mark">TR</span>
+                <span class="brand-word">TRACKRUNNER</span>
+            </div>
+
+            <nav class="lobby-nav" aria-label="Main Lobby Navigation">
+                <button class="nav-btn active" data-nav="HOME" type="button">HOME</button>
+                <button class="nav-btn nav-play" data-nav="PLAY" type="button">PLAY</button>
+                <button class="nav-btn" data-nav="CHARACTERS" type="button">CHARACTERS</button>
+                <button class="nav-btn" data-nav="UPGRADES" type="button">UPGRADE LAB</button>
+                <button class="nav-btn" data-nav="MISSIONS" type="button">
+                    MISSIONS
+                    <span id="nav-missions-badge" class="nav-badge hidden">0</span>
+                </button>
+                <button class="nav-btn" data-nav="SETTINGS" type="button">SETTINGS</button>
+            </nav>
+
+            <div class="lobby-wallet">
+                <div class="wallet-pill">
+                    <span id="lobby-level" class="accent-cyan">LV.1</span>
+                </div>
+                <div class="wallet-pill">
+                    <span class="coin-glyph" aria-hidden="true">◆</span>
+                    <span id="lobby-coins" class="accent-gold">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Lobby Toast Feedback -->
+        <div id="lobby-toast" class="lobby-toast" aria-live="polite"></div>
+
+        <!-- Lobby Main Content Area -->
+        <main class="lobby-main">
+            <!-- SECTION 1: HOME DASHBOARD -->
+            <section id="section-home" class="lobby-section section-home">
+                <div class="home-panel glass-panel cyber-frame">
+                    <div class="hero-header">
+                        <h1 class="game-title glitch-title">TRACK<span>RUNNER</span></h1>
+                        <p class="game-tagline">Welcome to the Cyberfunk World.</p>
+                    </div>
+
+                    <!-- Player Profile Card -->
+                    <div class="profile-card">
+                        <div class="profile-top">
+                            <div>
+                                <span id="home-level" class="profile-level">LEVEL 1</span>
+                                <span id="home-rank" class="profile-rank">STREET ROOKIE</span>
+                            </div>
+                            <span class="profile-tag">CAREER PROFILE</span>
+                        </div>
+                        <div class="xp-track">
+                            <div id="home-xp-bar" class="xp-fill" style="width: 0%"></div>
+                        </div>
+
+                        <div class="career-grid">
+                            <div class="career-stat">
+                                <span class="stat-k">LIFETIME SCORE</span>
+                                <strong id="home-lifetime-score" class="stat-v accent-cyan">0</strong>
+                            </div>
+                            <div class="career-stat">
+                                <span class="stat-k">BEST RUN SCORE</span>
+                                <strong id="home-best-score" class="stat-v accent-pink">0</strong>
+                            </div>
+                            <div class="career-stat">
+                                <span class="stat-k">TOTAL COINS</span>
+                                <strong id="home-total-coins" class="stat-v accent-gold">0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Runner & Daily Mission Progress -->
+                    <div class="home-status-row">
+                        <button id="btn-home-characters" class="status-tile status-btn" type="button">
+                            <div id="home-char-portrait" class="status-portrait"></div>
+                            <div class="status-info">
+                                <span class="stat-k">ACTIVE RUNNER</span>
+                                <strong id="home-char-name" class="status-title">NEXUS</strong>
+                                <span id="home-char-ability" class="status-sub">⚡ Balanced Core</span>
+                            </div>
+                        </button>
+
+                        <button id="btn-home-upgrades" class="status-tile status-btn" type="button">
+                            <div class="status-info">
+                                <span class="stat-k">DAILY MISSIONS</span>
+                                <strong id="home-mission-summary" class="status-title accent-cyan">0 / 4 Daily Completed</strong>
+                                <span class="status-sub">Upgrade cyberware in Upgrade Lab →</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Primary Action Buttons -->
+                    <div class="home-actions">
+                        <button id="btn-play-now" class="btn btn-primary btn-xl" type="button">PLAY NOW</button>
+                        <button id="btn-home-howto" class="btn btn-glass" type="button">HOW TO PLAY</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: CHARACTERS COLLECTION -->
+            <section id="section-characters" class="lobby-section section-characters hidden">
+                <div class="chars-layout">
+                    <!-- Left: 10 Character Cards -->
+                    <aside class="chars-left glass-panel">
+                        <div class="panel-head">
+                            <h2 class="panel-title">CHARACTER COLLECTION</h2>
+                            <span class="panel-sub">10 Unique Cyber Runners</span>
+                        </div>
+                        <div id="characters-grid" class="chars-grid"></div>
+                    </aside>
+
+                    <!-- Center: 3D Character Preview Stage (transparent over WebGL canvas) -->
+                    <div id="char-showcase-stage" class="chars-center" title="Drag to rotate 3D character">
+                        <div class="showcase-controls">
+                            <button id="btn-rot-left" class="btn btn-glass btn-sm" type="button">↺ ROTATE</button>
+                            <span class="showcase-hint">DRAG TO INSPECT 3D MODEL</span>
+                            <button id="btn-rot-right" class="btn btn-glass btn-sm" type="button">ROTATE ↻</button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Character Info & Upgrade Panel -->
+                    <aside id="character-detail-panel" class="chars-right glass-panel cyber-frame"></aside>
+                </div>
+            </section>
+
+            <!-- SECTION 3: UPGRADE LAB -->
+            <section id="section-upgrades" class="lobby-section section-scroll hidden">
+                <div class="lab-container glass-panel">
+                    <div class="lab-top-bar">
+                        <div>
+                            <h2 class="panel-title">UPGRADE LAB</h2>
+                            <p class="panel-sub">Invest collected coins into Global Cyberware &amp; Character Signature Mastery (Levels 1–5).</p>
+                        </div>
+                        <div class="lab-wallet-summary">
+                            <div class="wallet-pill">
+                                <span>AVAILABLE:</span>
+                                <span class="coin-glyph">◆</span>
+                                <strong id="upgrades-coin-balance" class="accent-gold">0</strong>
+                            </div>
+                            <div class="wallet-pill">
+                                <span>SPENT:</span>
+                                <strong id="upgrades-total-spent" class="accent-cyan">0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Character-Specific Signature Ability Upgrade -->
+                    <div id="char-ability-upgrade-box" class="char-ability-panel"></div>
+
+                    <!-- Global Cyberware Upgrades (6 Categories) -->
+                    <div class="section-divider-label">GLOBAL CYBERWARE UPGRADES (APPLIES TO ALL RUNNERS)</div>
+                    <div id="global-upgrades-grid" class="upgrades-grid"></div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: MISSIONS & REWARDS -->
+            <section id="section-missions" class="lobby-section section-scroll hidden">
+                <div class="missions-container glass-panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title">MISSIONS &amp; REWARDS</h2>
+                        <span class="panel-sub">Complete runs, avoid obstacles, and test multiple runners to earn bonus coins.</span>
+                    </div>
+
+                    <div class="missions-columns">
+                        <div class="mission-column">
+                            <h3 class="mission-col-title accent-cyan">DAILY MISSIONS</h3>
+                            <div id="daily-missions-list" class="missions-list"></div>
+                        </div>
+                        <div class="mission-column">
+                            <h3 class="mission-col-title accent-pink">WEEKLY MISSIONS</h3>
+                            <div id="weekly-missions-list" class="missions-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: SETTINGS -->
+            <section id="section-settings" class="lobby-section section-scroll hidden">
+                <div id="settings-mount-lobby" class="settings-mount-wrap">
+                    <div id="settings-card-content" class="glass-panel settings-panel cyber-frame">
+                        <div class="panel-head">
+                            <h2 class="panel-title">SETTINGS</h2>
+                            <span class="panel-sub">Audio, Visual Quality &amp; Control Preferences</span>
+                        </div>
+
+                        <div class="settings-grid">
+                            <div class="setting-row">
+                                <div class="setting-text">
+                                    <div class="setting-name">Synthwave Music</div>
+                                    <div class="setting-desc">Futuristic electronic soundtrack</div>
+                                </div>
+                                <label class="switch">
+                                    <input id="toggle-music" type="checkbox" checked />
+                                    <span class="slider-track"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-text">
+                                    <div class="setting-name">Sound Effects</div>
+                                    <div class="setting-desc">Footsteps, jumps, coins, drones &amp; impacts</div>
+                                </div>
+                                <label class="switch">
+                                    <input id="toggle-sfx" type="checkbox" checked />
+                                    <span class="slider-track"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row setting-slider-row">
+                                <div class="setting-slider-head">
+                                    <span class="setting-name">Music Volume</span>
+                                    <span id="val-music-vol" class="accent-cyan">50%</span>
+                                </div>
+                                <input id="slider-music-vol" class="range-slider" type="range" min="0" max="100" value="50" />
+                            </div>
+
+                            <div class="setting-row setting-slider-row">
+                                <div class="setting-slider-head">
+                                    <span class="setting-name">SFX Volume</span>
+                                    <span id="val-sfx-vol" class="accent-cyan">82%</span>
+                                </div>
+                                <input id="slider-sfx-vol" class="range-slider" type="range" min="0" max="100" value="82" />
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-text">
+                                    <div class="setting-name">City Rain Ambience</div>
+                                    <div class="setting-desc">Rain wash &amp; cyber city hum</div>
+                                </div>
+                                <label class="switch">
+                                    <input id="toggle-ambience" type="checkbox" checked />
+                                    <span class="slider-track"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-text">
+                                    <div class="setting-name">Master Mute</div>
+                                    <div class="setting-desc">Silence all game audio instantly</div>
+                                </div>
+                                <label class="switch">
+                                    <input id="toggle-mute" type="checkbox" />
+                                    <span class="slider-track"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row setting-row-full">
+                                <div class="setting-text">
+                                    <div class="setting-name">Graphics Quality</div>
+                                    <div class="setting-desc">Bloom, shadows, reflections &amp; rain density</div>
+                                </div>
+                                <div class="segmented-group">
+                                    <button class="seg-btn" data-graphics="low" type="button">Low</button>
+                                    <button class="seg-btn" data-graphics="medium" type="button">Medium</button>
+                                    <button class="seg-btn active" data-graphics="high" type="button">High</button>
+                                    <button class="seg-btn" data-graphics="ultra" type="button">Ultra</button>
+                                </div>
+                            </div>
+
+                            <div class="setting-row setting-row-full">
+                                <div class="setting-text">
+                                    <div class="setting-name">Mobile Controls</div>
+                                    <div class="setting-desc">On-screen touch button visibility</div>
+                                </div>
+                                <div class="segmented-group">
+                                    <button class="seg-btn active" data-touch="auto" type="button">Auto</button>
+                                    <button class="seg-btn" data-touch="always" type="button">Always</button>
+                                    <button class="seg-btn" data-touch="off" type="button">Off</button>
+                                </div>
+                            </div>
+
+                            <div class="settings-controls-note">
+                                <strong>Controls:</strong>
+                                <span>Lane: <kbd>A</kbd><kbd>D</kbd> / <kbd>◀</kbd><kbd>▶</kbd></span>
+                                <span>Jump: <kbd>SPACE</kbd> / <kbd>W</kbd> / <kbd>▲</kbd></span>
+                                <span>Slide: <kbd>S</kbd> / <kbd>▼</kbd></span>
+                                <span>Pause: <kbd>P</kbd> / <kbd>ESC</kbd></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== IN-GAME HUD ==================== -->
+    <div id="hud" class="hud hidden">
+        <div class="hud-top">
+            <div class="hud-panel hud-stats-group">
+                <div class="hud-stat">
+                    <span class="hud-label">DISTANCE</span>
+                    <span id="hud-distance" class="hud-value accent-cyan">0 m</span>
+                </div>
+                <div class="hud-divider"></div>
+                <div class="hud-stat">
+                    <span class="hud-label">SCORE</span>
+                    <span id="hud-score" class="hud-value">0</span>
+                </div>
+                <div class="hud-divider"></div>
+                <div class="hud-stat">
+                    <span class="hud-label">BEST</span>
+                    <span id="hud-best" class="hud-value accent-pink">0</span>
+                </div>
+            </div>
+
+            <div class="hud-center-cluster">
+                <div class="hud-pills-row">
+                    <div class="hud-speed-pill">
+                        <span class="speed-dot"></span>
+                        <span id="hud-speed">79 km/h</span>
+                    </div>
+                    <div class="hud-zone-pill" id="hud-zone">NEON DISTRICT</div>
+                </div>
+                <div id="hud-toast" class="hud-toast" aria-live="polite"></div>
+            </div>
+
+            <div class="hud-panel hud-right-group">
+                <div class="hud-coins-pill">
+                    <span class="coin-glyph" aria-hidden="true">◆</span>
+                    <span id="hud-coins" class="hud-value accent-gold">0</span>
+                </div>
+                <button id="btn-hud-mute" class="btn-hud-icon" type="button" title="Mute Audio">SOUND</button>
+                <button id="btn-hud-pause" class="btn-hud-icon" type="button" title="Pause (P / Esc)">PAUSE</button>
+            </div>
+        </div>
+
+        <div id="powerup-hud" class="powerup-hud" aria-live="polite"></div>
+
+        <div id="mobile-controls" class="mobile-controls">
+            <div class="mobile-cluster mobile-left-cluster">
+                <button id="btn-mobile-left" class="btn-touch" type="button" aria-label="Move Left"><span>◀</span></button>
+                <button id="btn-mobile-right" class="btn-touch" type="button" aria-label="Move Right"><span>▶</span></button>
+            </div>
+            <div class="mobile-cluster mobile-right-cluster">
+                <button id="btn-mobile-slide" class="btn-touch btn-touch-action" type="button" aria-label="Slide">
+                    <span>▼</span><small>SLIDE</small>
+                </button>
+                <button id="btn-mobile-jump" class="btn-touch btn-touch-primary" type="button" aria-label="Jump">
+                    <span>▲</span><small>JUMP</small>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== COUNTDOWN ==================== -->
+    <div id="screen-countdown" class="overlay-center hidden">
+        <div class="countdown-ring">
+            <div id="countdown-text" class="countdown-number">3</div>
+        </div>
+        <p class="countdown-sub">ENTERING CYBERFUNK GRID</p>
+    </div>
+
+    <!-- ==================== PAUSE MENU ==================== -->
+    <div id="screen-pause" class="screen-overlay hidden">
+        <div class="glass-panel modal-card compact-card cyber-frame">
+            <div class="modal-kicker">SYSTEM PAUSED</div>
+            <h2 class="modal-title">PAUSED</h2>
+
+            <div class="pause-summary">
+                <div>
+                    <span class="summary-label">DISTANCE</span>
+                    <strong id="pause-distance" class="accent-cyan">0 m</strong>
+                </div>
+                <div>
+                    <span class="summary-label">SCORE</span>
+                    <strong id="pause-score">0</strong>
+                </div>
+            </div>
+
+            <div class="stack-buttons">
+                <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
+                <button id="btn-restart" class="btn btn-glass" type="button">RESTART</button>
+                <button id="btn-pause-settings" class="btn btn-glass" type="button">SETTINGS</button>
+                <button id="btn-pause-menu" class="btn btn-danger-outline" type="button">MAIN LOBBY</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GAME OVER SCREEN ==================== -->
+    <div id="screen-gameover" class="screen-overlay hidden">
+        <div class="glass-panel modal-card gameover-card cyber-frame">
+            <div class="brand-badge">TRACKRUNNER</div>
+            <h2 class="gameover-title">GAME OVER</h2>
+            <div id="gameover-record-badge" class="record-banner hidden">NEW BEST RUN!</div>
+            <div id="gameover-unlock-banner" class="unlock-banner hidden">CHARACTER UNLOCKED!</div>
+
+            <div class="gameover-stats-grid">
+                <div class="stat-tile">
+                    <span class="stat-label">DISTANCE ACHIEVED</span>
+                    <span id="over-distance" class="stat-num accent-cyan">0 m</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-label">FINAL SCORE</span>
+                    <span id="over-score" class="stat-num">0</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-label">COINS COLLECTED</span>
+                    <span id="over-coins" class="stat-num accent-gold">0</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-label">BEST RUN SCORE</span>
+                    <span id="over-best-score" class="stat-num accent-pink">0</span>
+                </div>
+            </div>
+
+            <div class="best-score-footer">
+                CAREER LIFETIME SCORE: <strong id="over-career-score" class="accent-cyan">0</strong>
+            </div>
+
+            <div class="gameover-actions">
+                <button id="btn-play-again" class="btn btn-primary" type="button">PLAY AGAIN</button>
+                <button id="btn-over-menu" class="btn btn-glass" type="button">MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HOW TO PLAY MODAL ==================== -->
+    <div id="modal-howto" class="screen-overlay modal-backdrop hidden">
+        <div class="glass-panel modal-card wide-card cyber-frame">
+            <div class="modal-kicker">RUNNER BRIEFING</div>
+            <h2 class="modal-title">HOW TO PLAY</h2>
+
+            <div class="howto-grid">
+                <div class="howto-section">
+                    <h3>CONTROLS</h3>
+                    <ul class="key-list">
+                        <li><span>Switch Lanes</span><span><kbd>◀</kbd> <kbd>▶</kbd> or <kbd>A</kbd> <kbd>D</kbd></span></li>
+                        <li><span>Jump</span><span><kbd>SPACE</kbd> / <kbd>▲</kbd> / <kbd>W</kbd></span></li>
+                        <li><span>Slide / Fast Fall</span><span><kbd>▼</kbd> or <kbd>S</kbd></span></li>
+                        <li><span>Pause</span><span><kbd>P</kbd> or <kbd>ESC</kbd></span></li>
+                        <li><span>Touch / Mobile</span><span>Buttons or Swipe Gestures</span></li>
+                    </ul>
+                </div>
+
+                <div class="howto-section">
+                    <h3>HAZARDS &amp; ZONES</h3>
+                    <ul class="info-list">
+                        <li><strong>Ground &amp; Trains:</strong> Jump over low barricades &amp; construction pods; dodge autonomous cars, wrecks, containers &amp; maglev trains.</li>
+                        <li><strong>Overhead Gates:</strong> Slide underneath holographic laser gates, low ducts &amp; signs.</li>
+                        <li><strong>Flying Obstacles:</strong> Watch for sweeping drones, oncoming hovercars, surveillance pods &amp; flying robots!</li>
+                        <li><strong>3 City Zones:</strong> Neon District → Purple Underground → Cyber Industrial.</li>
+                    </ul>
+                </div>
+
+                <div class="howto-section howto-full">
+                    <h3>POWER-UPS &amp; PROGRESSION</h3>
+                    <div class="powerup-guide-grid">
+                        <div class="pu-card" style="--pu-color: #ff00a8">
+                            <strong>MAGNET</strong>
+                            <span>Attracts nearby coins across all lanes.</span>
+                        </div>
+                        <div class="pu-card" style="--pu-color: #00f5ff">
+                            <strong>SHIELD</strong>
+                            <span>Absorbs one obstacle collision safely.</span>
+                        </div>
+                        <div class="pu-card" style="--pu-color: #ff7b00">
+                            <strong>HYPER BOOST</strong>
+                            <span>High-velocity rush with 1.5x score rate.</span>
+                        </div>
+                        <div class="pu-card" style="--pu-color: #a855f7">
+                            <strong>2X COINS</strong>
+                            <span>Doubles coin pickups &amp; coin score.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button id="btn-close-howto" class="btn btn-primary" type="button">BACK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PAUSE SETTINGS MODAL ==================== -->
+    <div id="modal-settings" class="screen-overlay modal-backdrop hidden">
+        <div class="modal-settings-wrap">
+            <div id="settings-mount-modal"></div>
+            <div class="modal-settings-footer">
+                <button id="btn-close-settings-modal" class="btn btn-primary" type="button">SAVE &amp; CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+</body>
+</html>

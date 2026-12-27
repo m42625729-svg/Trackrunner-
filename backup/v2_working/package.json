@@ -1,0 +1,8 @@
+{
+  "name": "trackrunner",
+  "version": "1.0.0",
+  "description": "TRACKRUNNER - 3D Endless Runner Game built with Three.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

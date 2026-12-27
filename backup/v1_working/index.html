@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>TRACKRUNNER — 3D Cyber Endless Runner</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "./js/vendor/three.module.js"
+            }
+        }
+    </script>
+</head>
+<body>
+    <!-- Fullscreen Three.js Canvas Mount -->
+    <div id="game-container" aria-label="TRACKRUNNER 3D Viewport"></div>
+
+    <!-- Subtle Futuristic Scanline / Vignette Atmosphere -->
+    <div class="viewport-vignette" aria-hidden="true"></div>
+
+    <!-- ==================== IN-GAME HUD ==================== -->
+    <div id="hud" class="hud hidden">
+        <div class="hud-top">
+            <div class="hud-panel hud-stats-group">
+                <div class="hud-stat">
+                    <span class="hud-label">DISTANCE</span>
+                    <span id="hud-distance" class="hud-value accent-cyan">0 m</span>
+                </div>
+                <div class="hud-divider"></div>
+                <div class="hud-stat">
+                    <span class="hud-label">SCORE</span>
+                    <span id="hud-score" class="hud-value">0</span>
+                </div>
+                <div class="hud-divider"></div>
+                <div class="hud-stat">
+                    <span class="hud-label">BEST</span>
+                    <span id="hud-best" class="hud-value accent-blue">0</span>
+                </div>
+            </div>
+
+            <div class="hud-center-cluster">
+                <div class="hud-speed-pill">
+                    <span class="speed-dot"></span>
+                    <span id="hud-speed">79 km/h</span>
+                </div>
+                <div id="hud-toast" class="hud-toast" aria-live="polite"></div>
+            </div>
+
+            <div class="hud-panel hud-right-group">
+                <div class="hud-coins-pill">
+                    <span class="coin-glyph" aria-hidden="true">◆</span>
+                    <span id="hud-coins" class="hud-value accent-gold">0</span>
+                </div>
+                <button id="btn-hud-mute" class="btn-hud-icon" type="button" title="Mute Audio">SOUND</button>
+                <button id="btn-hud-pause" class="btn-hud-icon" type="button" title="Pause (P / Esc)">PAUSE</button>
+            </div>
+        </div>
+
+        <!-- Active Power-Up Timers -->
+        <div id="powerup-hud" class="powerup-hud" aria-live="polite"></div>
+
+        <!-- Touch / Mobile Controls -->
+        <div id="mobile-controls" class="mobile-controls">
+            <div class="mobile-cluster mobile-left-cluster">
+                <button id="btn-mobile-left" class="btn-touch" type="button" aria-label="Move Left">
+                    <span>◀</span>
+                </button>
+                <button id="btn-mobile-right" class="btn-touch" type="button" aria-label="Move Right">
+                    <span>▶</span>
+                </button>
+            </div>
+            <div class="mobile-cluster mobile-right-cluster">
+                <button id="btn-mobile-slide" class="btn-touch btn-touch-action" type="button" aria-label="Slide">
+                    <span>▼</span>
+                    <small>SLIDE</small>
+                </button>
+                <button id="btn-mobile-jump" class="btn-touch btn-touch-primary" type="button" aria-label="Jump">
+                    <span>▲</span>
+                    <small>JUMP</small>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== COUNTDOWN OVERLAY ==================== -->
+    <div id="screen-countdown" class="overlay-center hidden">
+        <div class="countdown-ring">
+            <div id="countdown-text" class="countdown-number">3</div>
+        </div>
+        <p class="countdown-sub">GET READY TO RUN</p>
+    </div>
+
+    <!-- ==================== MAIN MENU ==================== -->
+    <div id="screen-menu" class="screen-overlay">
+        <div class="glass-card menu-card">
+            <div class="brand-badge">ARCADE EDITION • 3D ENDLESS RUNNER</div>
+            <h1 class="game-title">TRACK<span>RUNNER</span></h1>
+            <p class="game-tagline">Dodge cyber traffic, leap neon barriers, and outrun the grid.</p>
+
+            <div class="records-strip">
+                <div class="record-box">
+                    <span class="record-label">HIGH SCORE</span>
+                    <span id="menu-high-score" class="record-value accent-cyan">0</span>
+                </div>
+                <div class="record-box">
+                    <span class="record-label">BEST DISTANCE</span>
+                    <span id="menu-best-distance" class="record-value accent-blue">0 m</span>
+                </div>
+                <div class="record-box">
+                    <span class="record-label">TOTAL COINS</span>
+                    <span id="menu-total-coins" class="record-value accent-gold">0</span>
+                </div>
+            </div>
+
+            <div class="menu-actions">
+                <button id="btn-play" class="btn btn-primary btn-lg" type="button">
+                    <span>PLAY GAME</span>
+                </button>
+                <div class="menu-secondary-row">
+                    <button id="btn-how-to-play" class="btn btn-glass" type="button">HOW TO PLAY</button>
+                    <button id="btn-settings" class="btn btn-glass" type="button">SETTINGS</button>
+                </div>
+            </div>
+
+            <div class="controls-mini-bar">
+                <span><kbd>A</kbd><kbd>D</kbd> / <kbd>◀</kbd><kbd>▶</kbd> Lane</span>
+                <span><kbd>SPACE</kbd> / <kbd>W</kbd> Jump</span>
+                <span><kbd>S</kbd> / <kbd>▼</kbd> Slide</span>
+                <span><kbd>P</kbd> / <kbd>ESC</kbd> Pause</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PAUSE MENU ==================== -->
+    <div id="screen-pause" class="screen-overlay hidden">
+        <div class="glass-card modal-card compact-card">
+            <div class="modal-kicker">SYSTEM PAUSED</div>
+            <h2 class="modal-title">PAUSED</h2>
+
+            <div class="pause-summary">
+                <div>
+                    <span class="summary-label">CURRENT DISTANCE</span>
+                    <strong id="pause-distance" class="accent-cyan">0 m</strong>
+                </div>
+                <div>
+                    <span class="summary-label">CURRENT SCORE</span>
+                    <strong id="pause-score">0</strong>
+                </div>
+            </div>
+
+            <div class="stack-buttons">
+                <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
+                <button id="btn-restart" class="btn btn-glass" type="button">RESTART</button>
+                <button id="btn-pause-settings" class="btn btn-glass" type="button">SETTINGS</button>
+                <button id="btn-pause-menu" class="btn btn-danger-outline" type="button">MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GAME OVER SCREEN ==================== -->
+    <div id="screen-gameover" class="screen-overlay hidden">
+        <div class="glass-card modal-card gameover-card">
+            <div class="brand-badge">TRACKRUNNER</div>
+            <h2 class="gameover-title">GAME OVER</h2>
+            <div id="gameover-record-badge" class="record-banner hidden">NEW HIGH SCORE!</div>
+
+            <div class="gameover-stats-grid">
+                <div class="stat-tile stat-tile-wide">
+                    <span class="stat-label">YOUR DISTANCE</span>
+                    <span id="over-distance" class="stat-num accent-cyan">0 m</span>
+                </div>
+                <div class="stat-tile stat-tile-wide">
+                    <span class="stat-label">YOUR SCORE</span>
+                    <span id="over-score" class="stat-num">0</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-label">COINS COLLECTED</span>
+                    <span id="over-coins" class="stat-num accent-gold">0</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-label">BEST DISTANCE</span>
+                    <span id="over-best-distance" class="stat-num accent-blue">0 m</span>
+                </div>
+            </div>
+
+            <div class="best-score-footer">
+                BEST SCORE: <strong id="over-best-score" class="accent-cyan">0</strong>
+            </div>
+
+            <div class="gameover-actions">
+                <button id="btn-play-again" class="btn btn-primary" type="button">PLAY AGAIN</button>
+                <button id="btn-over-menu" class="btn btn-glass" type="button">MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HOW TO PLAY MODAL ==================== -->
+    <div id="modal-howto" class="screen-overlay modal-backdrop hidden">
+        <div class="glass-card modal-card wide-card">
+            <div class="modal-kicker">MISSION BRIEFING</div>
+            <h2 class="modal-title">HOW TO PLAY</h2>
+
+            <div class="howto-grid">
+                <div class="howto-section">
+                    <h3>CONTROLS</h3>
+                    <ul class="key-list">
+                        <li><span>Switch Lanes</span><span><kbd>◀</kbd> <kbd>▶</kbd> or <kbd>A</kbd> <kbd>D</kbd></span></li>
+                        <li><span>Jump Over Hazards</span><span><kbd>SPACE</kbd> / <kbd>▲</kbd> / <kbd>W</kbd></span></li>
+                        <li><span>Slide / Fast Fall</span><span><kbd>▼</kbd> or <kbd>S</kbd></span></li>
+                        <li><span>Pause Game</span><span><kbd>P</kbd> or <kbd>ESC</kbd></span></li>
+                        <li><span>Mobile / Touch</span><span>On-screen buttons or Swipes</span></li>
+                    </ul>
+                </div>
+
+                <div class="howto-section">
+                    <h3>OBSTACLES</h3>
+                    <ul class="info-list">
+                        <li><strong>Low Barriers &amp; Barricades:</strong> Leap over or dodge into an open lane.</li>
+                        <li><strong>Overhead Laser Gates:</strong> Slide underneath or switch lanes.</li>
+                        <li><strong>Cyber Cargo Blocks:</strong> Too tall to jump—change lanes immediately!</li>
+                        <li><strong>Patrol Drones:</strong> Track their side-to-side sweep and take the clear lane.</li>
+                    </ul>
+                </div>
+
+                <div class="howto-section howto-full">
+                    <h3>POWER-UPS</h3>
+                    <div class="powerup-guide-grid">
+                        <div class="pu-card" style="--pu-color: #e84aff">
+                            <strong>MAGNET</strong>
+                            <span>Attracts nearby coins across all lanes.</span>
+                        </div>
+                        <div class="pu-card" style="--pu-color: #00f5d4">
+                            <strong>SHIELD</strong>
+                            <span>Absorbs one obstacle collision safely.</span>
+                        </div>
+                        <div class="pu-card" style="--pu-color: #ffa62b">
+                            <strong>SPEED BOOST</strong>
+                            <span>High-velocity rush with 1.5x score rate.</span>
+                        </div>
+                        <div class="pu-card" style="--pu-color: #38bdf8">
+                            <strong>2X COINS</strong>
+                            <span>Doubles all coin pickups &amp; coin points.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button id="btn-close-howto" class="btn btn-primary" type="button">BACK TO MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SETTINGS MODAL ==================== -->
+    <div id="modal-settings" class="screen-overlay modal-backdrop hidden">
+        <div class="glass-card modal-card wide-card">
+            <div class="modal-kicker">SYSTEM PREFERENCES</div>
+            <h2 class="modal-title">SETTINGS</h2>
+
+            <div class="settings-grid">
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-name">Background Music</div>
+                        <div class="setting-desc">Adaptive synthwave runner soundtrack</div>
+                    </div>
+                    <label class="switch">
+                        <input id="toggle-music" type="checkbox" checked />
+                        <span class="slider-track"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-name">Sound Effects</div>
+                        <div class="setting-desc">Jumps, slides, coins, collisions &amp; UI</div>
+                    </div>
+                    <label class="switch">
+                        <input id="toggle-sfx" type="checkbox" checked />
+                        <span class="slider-track"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row setting-slider-row">
+                    <div class="setting-slider-head">
+                        <span class="setting-name">Music Volume</span>
+                        <span id="val-music-vol" class="accent-cyan">55%</span>
+                    </div>
+                    <input id="slider-music-vol" class="range-slider" type="range" min="0" max="100" value="55" />
+                </div>
+
+                <div class="setting-row setting-slider-row">
+                    <div class="setting-slider-head">
+                        <span class="setting-name">SFX Volume</span>
+                        <span id="val-sfx-vol" class="accent-cyan">78%</span>
+                    </div>
+                    <input id="slider-sfx-vol" class="range-slider" type="range" min="0" max="100" value="78" />
+                </div>
+
+                <div class="setting-row setting-row-full">
+                    <div>
+                        <div class="setting-name">Master Mute</div>
+                        <div class="setting-desc">Silence all game audio instantly</div>
+                    </div>
+                    <label class="switch">
+                        <input id="toggle-mute" type="checkbox" />
+                        <span class="slider-track"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row setting-row-full">
+                    <div>
+                        <div class="setting-name">Graphics Quality</div>
+                        <div class="setting-desc">Controls shadows, resolution scaling &amp; particles</div>
+                    </div>
+                    <div class="segmented-group">
+                        <button class="seg-btn" data-graphics="low" type="button">Low</button>
+                        <button class="seg-btn" data-graphics="medium" type="button">Medium</button>
+                        <button class="seg-btn active" data-graphics="high" type="button">High</button>
+                    </div>
+                </div>
+
+                <div class="setting-row setting-row-full">
+                    <div>
+                        <div class="setting-name">Mobile Controls</div>
+                        <div class="setting-desc">On-screen touch buttons visibility</div>
+                    </div>
+                    <div class="segmented-group">
+                        <button class="seg-btn active" data-touch="auto" type="button">Auto</button>
+                        <button class="seg-btn" data-touch="always" type="button">Always</button>
+                        <button class="seg-btn" data-touch="off" type="button">Off</button>
+                    </div>
+                </div>
+
+                <div class="settings-controls-note">
+                    <strong>Controls:</strong>
+                    <span>Left/Right: <kbd>A</kbd><kbd>D</kbd> / <kbd>◀</kbd><kbd>▶</kbd></span>
+                    <span>Jump: <kbd>SPACE</kbd> / <kbd>W</kbd> / <kbd>▲</kbd></span>
+                    <span>Slide: <kbd>S</kbd> / <kbd>▼</kbd></span>
+                    <span>Pause: <kbd>P</kbd> / <kbd>ESC</kbd></span>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button id="btn-close-settings" class="btn btn-primary" type="button">SAVE &amp; CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+</body>
+</html>

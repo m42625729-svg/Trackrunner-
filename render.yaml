@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: trackrunner
+    runtime: node
+    plan: free
+    buildCommand: echo "No external build dependencies required"
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production

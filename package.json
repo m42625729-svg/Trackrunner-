@@ -1,0 +1,20 @@
+{
+  "name": "trackrunner",
+  "version": "1.0.0",
+  "description": "TRACKRUNNER — 3D Cyberpunk Endless Runner Game built with Three.js",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "threejs",
+    "webgl",
+    "endless-runner",
+    "game",
+    "cyberpunk",
+    "browser-game"
+  ]
+}
